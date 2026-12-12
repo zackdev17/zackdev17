@@ -108,7 +108,7 @@ function show(d){
   });
   draw(53);
 }
-// Latest data comes straight from the repo; the local copy is the fallback.
+  
 const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
 get('https://raw.githubusercontent.com/zackdev17/zackdev17/main/assets/data.json')
   .catch(()=>get('assets/data.json')).then(show)
