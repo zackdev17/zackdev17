@@ -62,7 +62,7 @@ function hover(node,label,on,off){
   node.addEventListener('pointerleave',()=>{$('tip').style.display='none';off&&off()});
 }
 function show(d){
-  [['Public Repo',d.repos],['Stars',d.stars],['Languages',Object.keys(d.langs).length],['Contributions (12 months)',d.total??'-']]
+  [['Public Repositories',d.repos],['Stars',d.stars],['Languages',Object.keys(d.langs).length],['Contributions (12 months)',d.total??'-']]
   .forEach(([k,v],i)=>{const c=el('div',{class:'card'},$('stats'),k);el('span',{class:'big',style:'color:'+COLORS[i]},c,v)});
 
   const langs=Object.entries(d.langs).sort((a,b)=>b[1]-a[1]);
