@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zack Dev | Dashboard</title>
+<style>
+:root{--bg:#0b0c11;--card:#15161f;--line:#272834;--text:#f4f4f8;--muted:#9a9bb4;--blue:#3b6af0;--accent:#5b86ff}
+:root[data-theme=light]{--bg:#fdfdfd;--card:#fff;--line:#e2e2e6;--text:#333;--muted:#666;--blue:#0057b3;--accent:#0057b3}
+@font-face{font-family:T;font-weight:700;src:url(assets/fonts/title.woff2)}
+@font-face{font-family:B;font-weight:400;src:url(assets/fonts/body.woff2)}
+@font-face{font-family:B;font-weight:600;src:url(assets/fonts/bold.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px B,Arial,sans-serif}
+main{max-width:920px;margin:auto;padding:32px 16px}
+h1,h2,.big{font-family:T,Arial,sans-serif}
+h1{margin:0;font-size:32px}h1 span{color:var(--accent)}h2{margin:0 0 16px;font-size:18px}p{color:var(--muted)}a{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--accent)}#stats .card:hover{transform:translateY(-3px)}
+.big{font-size:34px;font-weight:700;display:block}
+button{font:inherit;background:none;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:7px 14px;margin-right:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#theme{float:right}
+.row{display:block;width:100%;text-align:left;border:0;padding:6px 0;color:var(--text)}
+.bar{height:10px;border-radius:5px;margin-top:6px;transition:filter .2s}.row:hover .bar{filter:brightness(1.3)}
+svg{width:100%;height:auto;display:block}
+circle.seg{transition:stroke-width .2s;cursor:pointer}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--accent);border-radius:8px;padding:6px 10px;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<button id="theme">Light / Dark</button>
+<h1>Zack <span>Dashboard</span></h1>
+<p>Junior Developer · <a href="https://github.com/zackdev17">GitHub profile</a></p>
+<div class="grid" id="stats"></div>
+<div class="grid">
+  <section class="card"><h2>Language distribution</h2><svg id="donut" viewBox="0 0 200 200" style="max-width:220px;margin:auto"></svg><div id="legend"></div></section>
+  <section class="card"><h2>Code size per project (click to open)</h2><div id="projects"></div></section>
+</div>
+<section class="card"><h2>Weekly contributions</h2><div id="range"></div><svg id="activity" viewBox="0 0 860 220"></svg></section>
+</main>
+<div id="tip"></div>
+<script>
+const root=document.documentElement;
+root.dataset.theme=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.getElementById('theme').onclick=()=>root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
+const COLORS=['#ef4444','#eab308','#22c55e','#f97316','#a855f7','#ec4899'];
+const $=id=>document.getElementById(id);
+const el=(tag,attrs={},parent,textContent)=>{
+  const svg=['circle','rect','text'].includes(tag);
+  const n=svg?document.createElementNS('http://www.w3.org/2000/svg',tag):document.createElement(tag);
+  for(const k in attrs)n.setAttribute(k,attrs[k]);
+  if(textContent!==undefined)n.textContent=textContent;
+  if(parent)parent.appendChild(n);
+  return n;
+};
+function hover(node,label,on,off){
+  node.addEventListener('pointermove',e=>{const t=$('tip');t.textContent=label;t.style.display='block';
+    t.style.left=Math.min(e.clientX+12,innerWidth-t.offsetWidth-8)+'px';t.style.top=e.clientY+12+'px';on&&on()});
+  node.addEventListener('pointerleave',()=>{$('tip').style.display='none';off&&off()});
+}
+function show(d){
+  [['Public repo',d.repos],['Stars',d.stars],['Languages',Object.keys(d.langs).length],['Contributions (12 months)',d.total??'-']]
+  .forEach(([k,v],i)=>{const c=el('div',{class:'card'},$('stats'),k);el('span',{class:'big',style:'color:'+COLORS[i]},c,v)});
+
+  const langs=Object.entries(d.langs).sort((a,b)=>b[1]-a[1]);
+  if(langs.length>6)langs.splice(5,langs.length,['Other',langs.slice(5).reduce((s,x)=>s+x[1],0)]);
+  const sum=langs.reduce((s,x)=>s+x[1],0)||1, C=2*Math.PI*75;
+  const center=el('text',{x:100,y:105,'text-anchor':'middle',fill:'var(--text)','font-size':15},$('donut'),'Hover a slice');
+  let start=0;
+  langs.forEach(([name,size],i)=>{
+    const share=size/sum, label=name+' '+(share*100).toFixed(1)+'%';
+    const seg=el('circle',{class:'seg',cx:100,cy:100,r:75,fill:'none',stroke:COLORS[i],'stroke-width':24,
+      'stroke-dasharray':share*C+' '+C,'stroke-dashoffset':-start*C,transform:'rotate(-90 100 100)'},$('donut'));
+    start+=share;
+    const item=el('div',{},$('legend'));el('span',{style:'color:'+COLORS[i]},item,'● ');item.append(label);
+    const on=()=>{seg.setAttribute('stroke-width',32);center.textContent=label};
+    const off=()=>{seg.setAttribute('stroke-width',24);center.textContent='Hover a slice'};
+    hover(seg,label,on,off);hover(item,label,on,off);
+  });
+
+  const projects=Object.entries(d.projects).sort((a,b)=>b[1]-a[1]);
+  const max=projects[0]?.[1]||1;
+  projects.forEach(([name,size],i)=>{
+    const b=el('button',{class:'row'},$('projects'),name+' · '+Math.round(size/1000)+' KB');
+    el('div',{class:'bar',style:`width:${Math.max(3,100*size/max)}%;background:${COLORS[i%6]}`},b);
+    b.onclick=()=>window.open('https://github.com/zackdev17/'+encodeURIComponent(name),'_blank','noopener');
+  });
+
+  const chart=$('activity');
+  if(!d.weeks.length){el('text',{x:430,y:110,'text-anchor':'middle',fill:'var(--muted)'},chart,'Run the workflow to load contribution data');return}
+  const draw=n=>{
+    chart.replaceChildren();
+    const weeks=d.weeks.slice(-n), peak=Math.max(1,...weeks.map(w=>w[1])), step=860/weeks.length;
+    weeks.forEach(([date,v],i)=>{
+      const h=Math.max(2,175*v/peak);
+      const r=el('rect',{x:i*step+1,y:200-h,width:step-2,height:h,rx:2,fill:COLORS[i%4]},chart);
+      if(v)el('text',{x:i*step+step/2,y:196-h,'text-anchor':'middle',fill:'var(--text)','font-size':n>26?11:14},chart,v);
+      hover(r,`Week of ${date}: ${v} contributions`,()=>r.setAttribute('opacity',.6),()=>r.removeAttribute('opacity'));
+    });
+    el('text',{x:0,y:216,fill:'var(--muted)','font-size':11},chart,weeks[0][0]);
+    el('text',{x:860,y:216,fill:'var(--muted)','font-size':11,'text-anchor':'end'},chart,weeks.at(-1)[0]);
+  };
+  [['3 months',13],['6 months',26],['12 months',53]].forEach(([label,n])=>{
+    const b=el('button',{'aria-pressed':n===53},$('range'),label);
+    b.onclick=()=>{[...$('range').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw(n)};
+  });
+  draw(53);
+}
+// Latest data comes straight from the repo; the local copy is the fallback.
+const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+get('https://raw.githubusercontent.com/zackdev17/zackdev17/main/assets/data.json')
+  .catch(()=>get('assets/data.json')).then(show)
+  .catch(()=>el('p',{},document.querySelector('main'),'Could not load data. Please reload.'));
+</script>
+</body>
+</html>
