@@ -367,7 +367,7 @@ def activity(d):
             number = int(month[5:7])
             mid = f"{x + step / 2:.1f}"
             body += rect(f"{x + 4:.1f}", f"{230 - height:.1f}", f"{step - 8:.1f}", f"{height:.1f}",
-                         C[number % 6] if value else T["line"], 3, extra=f'class="wave" {delay(i * .1)}')
+                         C[number % 6] if value else T["line"], 3)
             body += text(mid, f"{222 - height:.1f}", value, 15, T["text"] if value else T["muted"],
                          600, anchor="middle")
             body += text(mid, 252, names[number - 1], 13, T["muted"], anchor="middle")
