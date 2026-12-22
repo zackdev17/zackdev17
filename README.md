@@ -24,7 +24,9 @@
   <a href="https://zackdebeat.web.id"><img src="assets/card-zack-debeat.svg" width="420" alt="Zack Debeat"></a>
   <a href="https://zackofficialdev.my.id"><img src="assets/card-cashier-app.svg" width="420" alt="Cashier App"></a>
   <a href="https://github.com/zackdev17/Yoru-no-Shinobi"><img src="assets/card-yoru-no-shinobi.svg" width="420" alt="Yoru no Shinobi"></a>
-  <a href="https://github.com/zackdev17?tab=repositories"><img src="assets/card-rainbow-indent.svg" width="420" alt="Rainbow Indent"></a>
+  <a href="https://github.com/zackdev17/Rainbow-Indent"><img src="assets/card-rainbow-indent.svg" width="420" alt="Rainbow Indent"></a>
+  <a href="https://github.com/zackdev17/qris-all-payment-link-image"><img src="assets/card-repo-qris-all-payment-link-image.svg" width="420" alt="qris all payment link i…"></a>
+  <a href="https://github.com/zackdev17/qris-all-payment-link-images"><img src="assets/card-repo-qris-all-payment-link-images.svg" width="420" alt="qris all payment link i…"></a>
 </p>
 <!-- projects:end -->
 
